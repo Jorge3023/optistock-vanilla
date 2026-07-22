@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: optistock-vanilla
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /index.html
+    envVars:
+      - key: DB_URL
+        fromDatabase:
+          name: optistock-db
+          property: connectionString
+      - key: DB_SSLMODE
+        value: require
+      - key: SEED_DEMO_DATA
+        value: "true"
+
+databases:
+  - name: optistock-db
+    plan: free
+    databaseName: optistock
+    user: optistock

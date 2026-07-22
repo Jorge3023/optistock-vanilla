@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OptiStock Celulares</title>
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ================= AUTH SCREEN ================= -->
+<div id="auth-screen">
+    <div class="auth-card">
+        <h1>📱 OptiStock Celulares</h1>
+        <p class="sub" id="auth-sub">Inicia sesión para continuar</p>
+
+        <div id="auth-msg"></div>
+
+        <form id="form-login">
+            <div class="field">
+                <label>Correo</label>
+                <input type="email" id="login-email" required>
+            </div>
+            <div class="field">
+                <label>Contraseña</label>
+                <input type="password" id="login-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Entrar</button>
+        </form>
+
+        <form id="form-register" class="hidden">
+            <div class="field">
+                <label>Nombre</label>
+                <input type="text" id="reg-nombre" required>
+            </div>
+            <div class="field">
+                <label>Correo</label>
+                <input type="email" id="reg-email" required>
+            </div>
+            <div class="field">
+                <label>Contraseña (mín. 6 caracteres)</label>
+                <input type="password" id="reg-password" minlength="6" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Crear cuenta</button>
+        </form>
+
+        <div class="switch-mode">
+            <span id="switch-to-register-wrap">¿No tienes cuenta? <button type="button" id="switch-to-register">Regístrate</button></span>
+            <span id="switch-to-login-wrap" class="hidden">¿Ya tienes cuenta? <button type="button" id="switch-to-login">Inicia sesión</button></span>
+        </div>
+    </div>
+</div>
+
+<!-- ================= APP SCREEN ================= -->
+<div id="app-screen" class="hidden">
+    <header class="topbar">
+        <div class="brand"><span class="dot"></span> OptiStock Celulares</div>
+        <nav class="tabs">
+            <button type="button" class="tab-btn active" data-tab="dashboard">Dashboard</button>
+            <button type="button" class="tab-btn" data-tab="inventario">Inventario</button>
+            <button type="button" class="tab-btn" data-tab="historial">Historial</button>
+        </nav>
+        <div class="user-box">
+            <button type="button" class="btn-theme" id="btn-theme" title="Cambiar tema">🌙</button>
+            <span id="user-name"></span>
+            <button type="button" class="btn btn-ghost" id="btn-logout">Salir</button>
+        </div>
+    </header>
+
+    <!-- ---- Dashboard ---- -->
+    <div class="pw" id="tab-dashboard">
+        <h1 class="page-title" style="margin-bottom:1.2rem;">Dashboard</h1>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <label>Total celulares</label>
+                <span id="kpi-total">0</span>
+            </div>
+            <div class="kpi-card">
+                <label>Unidades en stock</label>
+                <span id="kpi-stock">0</span>
+            </div>
+            <div class="kpi-card">
+                <label>Valor de inventario</label>
+                <span id="kpi-valor">$0</span>
+            </div>
+            <div class="kpi-card">
+                <label>Sin existencia</label>
+                <span id="kpi-agotados">0</span>
+            </div>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-card">
+                <h3>Stock por marca</h3>
+                <div class="chart-wrap"><canvas id="chart-marca"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h3>Disponibilidad</h3>
+                <div class="chart-wrap"><canvas id="chart-estado"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h3>Nuevo vs Usado</h3>
+                <div class="chart-wrap"><canvas id="chart-fisico"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h3>Top 5 por valor en inventario</h3>
+                <div class="chart-wrap"><canvas id="chart-valor"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ---- Inventario ---- -->
+    <div class="pw hidden" id="tab-inventario">
+        <div id="alert-box"></div>
+
+        <div class="toolbar">
+            <div class="toolbar-left">
+                <h1 class="page-title">Celulares</h1>
+                <span id="total-count" style="color:var(--t3);font-size:.82rem;"></span>
+            </div>
+            <div class="toolbar-left">
+                <div class="search-wrap">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="search-input" placeholder="Marca, modelo, IMEI...">
+                </div>
+                <select id="filter-estado" class="filter">
+                    <option value="">Todos</option>
+                    <option value="Disponible">Disponible</option>
+                    <option value="Sin existencia">Sin existencia</option>
+                </select>
+                <button type="button" class="btn btn-primary" id="btn-new" style="width:auto;">+ Nuevo</button>
+            </div>
+        </div>
+
+        <div class="tbl-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th><th>Equipo</th><th>IMEI</th><th>Capacidad</th><th>Color</th>
+                        <th>Físico</th><th>Batería</th><th>Precio</th><th>Stock</th><th>Estado</th><th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-celulares"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ---- Historial ---- -->
+    <div class="pw hidden" id="tab-historial">
+        <h1 class="page-title" style="margin-bottom:1.2rem;">Historial de cambios</h1>
+        <div class="timeline" id="timeline-cambios"></div>
+    </div>
+</div>
+
+<!-- ================= MODAL FORM ================= -->
+<div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal">
+        <h2 id="modal-title">Nuevo celular</h2>
+        <div id="modal-msg"></div>
+        <form id="form-celular">
+            <input type="hidden" id="c-id">
+            <div class="form-grid">
+                <div class="field full"><label>Nombre *</label><input type="text" id="c-nombre" required></div>
+                <div class="field"><label>Marca *</label><input type="text" id="c-marca" required></div>
+                <div class="field"><label>Modelo *</label><input type="text" id="c-modelo" required></div>
+                <div class="field"><label>IMEI</label><input type="text" id="c-imei"></div>
+                <div class="field"><label>Código de barras *</label><input type="text" id="c-codigo" required></div>
+                <div class="field"><label>Capacidad (GB)</label><input type="number" id="c-capacidad" min="0"></div>
+                <div class="field"><label>Color</label><input type="text" id="c-color"></div>
+                <div class="field">
+                    <label>Estado físico *</label>
+                    <select id="c-estado-fisico" required>
+                        <option value="Nuevo">Nuevo</option>
+                        <option value="Usado">Usado</option>
+                    </select>
+                </div>
+                <div class="field"><label>Batería (%)</label><input type="number" id="c-bateria" min="0" max="100"></div>
+                <div class="field"><label>Precio *</label><input type="number" id="c-precio" min="0" step="0.01" required></div>
+                <div class="field"><label>Stock *</label><input type="number" id="c-stock" min="0" required></div>
+                <div class="field"><label>Cargo</label><input type="text" id="c-cargo" placeholder="Ej. Almacén"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" id="btn-cancel-modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary" style="width:auto;">💾 Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="assets/js/app.js"></script>
+</body>
+</html>
