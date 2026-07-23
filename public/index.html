@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OptiStock Celulares</title>
+<title>OptiStock 3.2</title>
 <link rel="stylesheet" href="assets/css/style.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 </head>
 <body>
 
 <!-- ================= AUTH SCREEN ================= -->
 <div id="auth-screen">
     <div class="auth-card">
-        <h1>📱 OptiStock Celulares</h1>
+        <h1>OptiStock 3.2</h1>
         <p class="sub" id="auth-sub">Inicia sesión para continuar</p>
 
         <div id="auth-msg"></div>
@@ -36,11 +36,13 @@
             </div>
             <div class="field">
                 <label>Correo</label>
-                <input type="email" id="reg-email" required>
+                <input type="email" id="reg-email" required placeholder="tucorreo@gmail.com">
+                <small class="field-hint">Solo @gmail.com, @hotmail.com o @live.com por el momento.</small>
             </div>
             <div class="field">
-                <label>Contraseña (mín. 6 caracteres)</label>
-                <input type="password" id="reg-password" minlength="6" required>
+                <label>Contraseña</label>
+                <input type="password" id="reg-password" required>
+                <small class="field-hint">Mín. 8 caracteres, inicia con mayúscula, incluye minúscula, número y símbolo especial. Evita tu nombre, tu correo o patrones como "12345".</small>
             </div>
             <button type="submit" class="btn btn-primary">Crear cuenta</button>
         </form>
@@ -55,7 +57,7 @@
 <!-- ================= APP SCREEN ================= -->
 <div id="app-screen" class="hidden">
     <header class="topbar">
-        <div class="brand"><span class="dot"></span> OptiStock Celulares</div>
+        <div class="brand"><span class="dot"></span> OptiStock 3.2</div>
         <nav class="tabs">
             <button type="button" class="tab-btn active" data-tab="dashboard">Dashboard</button>
             <button type="button" class="tab-btn" data-tab="inventario">Inventario</button>
@@ -71,6 +73,7 @@
     <!-- ---- Dashboard ---- -->
     <div class="pw" id="tab-dashboard">
         <h1 class="page-title" style="margin-bottom:1.2rem;">Dashboard</h1>
+        <div id="dashboard-alert"></div>
 
         <div class="kpi-grid">
             <div class="kpi-card">
@@ -117,7 +120,7 @@
 
         <div class="toolbar">
             <div class="toolbar-left">
-                <h1 class="page-title">Celulares</h1>
+                <h1 class="page-title">Inventario</h1>
                 <span id="total-count" style="color:var(--t3);font-size:.82rem;"></span>
             </div>
             <div class="toolbar-left">

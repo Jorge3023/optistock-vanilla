@@ -72,16 +72,53 @@ el('form-login').addEventListener('submit', async (e) => {
     }
 });
 
+function dominioPermitido(email) {
+    const permitidos = ['gmail.com', 'hotmail.com', 'live.com'];
+    const dominio = (email.split('@')[1] || '').toLowerCase();
+    return permitidos.includes(dominio);
+}
+
+function validarPasswordCliente(password, nombre, email) {
+    if (password.length < 8) return 'La contraseña debe tener al menos 8 caracteres.';
+    if (!/^[A-Z]/.test(password)) return 'La contraseña debe iniciar con una letra mayúscula.';
+    if (!/[a-z]/.test(password)) return 'La contraseña debe incluir al menos una letra minúscula.';
+    if (!/[0-9]/.test(password)) return 'La contraseña debe incluir al menos un número.';
+    if (!/[^A-Za-z0-9]/.test(password)) return 'La contraseña debe incluir al menos un símbolo especial (ej. !@#$%&*).';
+
+    const localEmail = (email.split('@')[0] || '').toLowerCase();
+    const nombreLimpio = nombre.replace(/\s+/g, '').toLowerCase();
+    const passLower = password.toLowerCase();
+    if (nombreLimpio.length >= 3 && passLower.includes(nombreLimpio)) return 'La contraseña no debe contener tu nombre.';
+    if (localEmail.length >= 3 && passLower.includes(localEmail)) return 'La contraseña no debe contener tu correo.';
+
+    const patrones = ['12345', '123456', '1234567', '11111', '00000', 'qwerty', 'abcdef', 'password', 'contraseña'];
+    if (patrones.some((p) => passLower.includes(p))) return 'Evita patrones comunes como "12345" o "qwerty".';
+    if (/(012|123|234|345|456|567|678|789|987|876|765|654|543|432|321|210)/.test(password)) return 'Evita secuencias numéricas obvias.';
+    if (/(.)\1\1/.test(password)) return 'No repitas el mismo carácter 3 o más veces seguidas.';
+
+    return null;
+}
+
 el('form-register').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const nombre = el('reg-nombre').value;
+    const email = el('reg-email').value;
+    const password = el('reg-password').value;
+
+    if (!dominioPermitido(email)) {
+        showAlert('auth-msg', 'Solo se aceptan correos @gmail.com, @hotmail.com o @live.com por el momento.', 'err');
+        return;
+    }
+    const errorPass = validarPasswordCliente(password, nombre, email);
+    if (errorPass) {
+        showAlert('auth-msg', errorPass, 'err');
+        return;
+    }
+
     try {
         const { user } = await api('register.php', {
             method: 'POST',
-            body: JSON.stringify({
-                nombre: el('reg-nombre').value,
-                email: el('reg-email').value,
-                password: el('reg-password').value,
-            }),
+            body: JSON.stringify({ nombre, email, password }),
         });
         onLoggedIn(user);
     } catch (err) {
@@ -325,12 +362,13 @@ function themeColors() {
 }
 
 async function loadDashboard() {
+    el('dashboard-alert').innerHTML = '';
     try {
         const { data } = await api('celulares.php');
         renderKpis(data);
         renderCharts(data);
     } catch (err) {
-        showAlert('alert-box', err.message, 'err');
+        showAlert('dashboard-alert', err.message, 'err');
     }
 }
 
@@ -346,6 +384,11 @@ function renderKpis(items) {
 }
 
 function renderCharts(items) {
+    if (typeof Chart === 'undefined') {
+        showAlert('dashboard-alert', '⚠️ No se pudo cargar Chart.js (revisa tu conexión o si algo bloquea el CDN). Refresca la página.', 'err');
+        return;
+    }
+
     const { text, grid, palette } = themeColors();
     Chart.defaults.color = text;
     Chart.defaults.font.family = "'DM Sans', sans-serif";
